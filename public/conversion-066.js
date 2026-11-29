@@ -141,6 +141,12 @@
         font-family: inherit;
       }
 
+      .cc-press-home #${ARIZAKI_ID} {
+        grid-column: 1 / -1;
+        width: 100%;
+        margin: 0;
+      }
+
       #${ARIZAKI_ID} .az-shell {
         position: relative;
         overflow: hidden;
@@ -458,6 +464,9 @@
       sample.insertAdjacentElement("afterend", archive);
     }
 
+    const media = document.querySelector(".cc-press-home .cc-media");
+    if (!media) return true;
+
     let arizaki = document.getElementById(ARIZAKI_ID);
     if (!arizaki) {
       arizaki = buildArizakiSection();
@@ -465,8 +474,8 @@
 
     updateArizakiCopy(arizaki);
 
-    if (archive.nextElementSibling !== arizaki) {
-      archive.insertAdjacentElement("afterend", arizaki);
+    if (media.firstElementChild !== arizaki) {
+      media.prepend(arizaki);
     }
 
     return true;
