@@ -2716,10 +2716,16 @@ export default function App() {
         </article>
       </section>
 
+      {currentPath === "" && (
+        <div dangerouslySetInnerHTML={{ __html: document.getElementById("cc-series-template").innerHTML }} />
+      )}
       <section
         id="prensa"
         className="press-section"
       >
+        {currentPath === "" && (
+          <div className="cc-press-home" dangerouslySetInnerHTML={{ __html: document.getElementById("cc-press-template").innerHTML }} />
+        )}
         <Press
           title={t.press1}
           img={ASSETS.mockup}

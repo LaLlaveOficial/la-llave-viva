@@ -21,7 +21,16 @@ const css = styleTemplate.replace(/\$\{(\w+)\}/g, (_, key) => {
 });
 if (salesTemplate.includes('${')) throw new Error('Sales template requires explicit rendering');
 // Do not offer inert buttons or a form without payment and analytics handlers.
+function editorialTemplate(name) {
+  const marker = '<template id="cc-' + name + '-template">';
+  const start = source.indexOf(marker);
+  const end = source.indexOf('</template>', start);
+  if (start < 0 || end < 0) throw new Error('Missing editorial template ' + name);
+  return source.slice(start + marker.length, end);
+}
 const initialSales = salesTemplate
+  .replace('<div data-cc-series></div>', editorialTemplate('series'))
+  .replace('<div data-cc-press></div>', editorialTemplate('press'))
   .replace(/<button\b[\s\S]*?<\/button>/g, '')
   .replace(/<div class="ps-international">[\s\S]*?<\/div>/, '');
 const initialContent = `<main id="purchase-initial-content" style="max-width:1312px;margin:24px auto;padding:0 12px">
@@ -66,6 +75,8 @@ const homepage = `<main id="homepage-initial-content" style="max-width:48rem;mar
   <p>Cuando Paula Garrido desaparece tras filtrar un video prohibido, su hermano Issei y la detective Karen Ajraz investigan en una ciudad que vigila, castiga y borra.</p>
   <p>La primera edición impresa se vende directamente en Chile. La novela también está disponible en Kindle.</p>
   <p><a style="color:#f1c15a" href="/comprar">Comprar el libro La Llave I: Ciudad Central</a></p>
+  ${editorialTemplate('series')}
+  ${editorialTemplate('press')}
   <p><a style="color:#f1c15a" href="/press-kit">Kit de prensa de La Llave</a></p>
 </main>`;
 const initialHomepage = source

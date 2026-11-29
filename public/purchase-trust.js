@@ -1123,10 +1123,12 @@
         </div>
       </section>
 
+      <div data-cc-series></div>
       <section class="ps-editorial-proof" aria-label="Prensa, reseñas y entrevistas">
         <p class="ps-eyebrow">VOCES QUE HAN ENTRADO A CIUDAD CENTRAL</p>
         <h2>LA LLAVE EN LOS MEDIOS Y ENTRE LECTORES</h2>
         <p>Conoce las publicaciones y reseñas externas sobre la novela.</p>
+        <div data-cc-press></div>
         <div class="ps-proof-grid">
           <a class="ps-proof-card" href="https://loslibrosyeva.blogspot.com/2026/09/la-llave-i-ciudad-central-enrique-g.html" target="_blank" rel="noopener noreferrer">
             <span class="ps-proof-type">RESEÑA LITERARIA · BLOG</span>
@@ -1199,6 +1201,10 @@
 
     `;
 
+    for (const name of ["series", "press"]) {
+      const template = document.getElementById("cc-" + name + "-template");
+      block.querySelector("[data-cc-" + name + "]").replaceWith(template.content.cloneNode(true));
+    }
     return block;
   }
 
