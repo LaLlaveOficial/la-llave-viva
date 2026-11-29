@@ -18,17 +18,54 @@
 .cc-medium a {display:inline-flex;align-items:center;min-height:44px;margin-right:1rem}
 @media(max-width:540px){.cc-episodes{grid-template-columns:1fr}.cc-episode{display:grid;grid-template-columns:minmax(5rem,29%) 1fr;gap:.25rem .85rem;align-content:start}.cc-episode img{grid-row:1/4}.cc-episode h3{margin:0}.cc-episode p{margin:.2rem 0}.cc-episode span{font-size:.9rem}}
 
-/* Match the homepage content layer above the fixed city backdrop. */
+/* The homepage city and hazard tape are fixed layers. Use the same mobile
+   gutters as the editions module, and clear both strips on wider screens. */
 .site > div > #caso-066 {
   position: relative;
   z-index: 10;
-  width: min(76rem, calc(100% - 48px));
+  width: min(76rem, calc(100% - 2 * clamp(30px, 5vw, 90px) - 16px));
   margin: 24px auto;
-  scroll-margin-top: 6rem;
+  scroll-margin-top: 7rem;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 28px 70px rgba(0,0,0,.36);
 }
 
+.site > div > #caso-066 h2,
+.cc-press h2 {
+  font-family: Georgia, serif;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+}
+
+.site > div > #caso-066 .cc-episode,
+.cc-medium {
+  border-radius: 0;
+  border-color: rgba(214,172,94,.32);
+  background: rgba(9,12,13,.94);
+}
+
+.cc-press-home .cc-purchase-arizaki,
+#homepage-initial-content .cc-purchase-arizaki {
+  display: none;
+}
+
+.cc-media { align-items: start; }
+.cc-medium img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid rgba(214,172,94,.2);
+  box-sizing: border-box;
+}
+.cc-medium h3,.site > div > #caso-066 h3 {
+  color: #efcf8f;
+  font-family: Georgia, serif;
+}
 @media (max-width: 720px) {
-  .site > div > #caso-066 {
-    width: calc(100% - 32px);
-  }
+  .site > div > #caso-066 { width: calc(100% - 84px); }
+}
+@media (max-width: 420px) {
+  .site > div > #caso-066 { width: calc(100% - 68px); }
 }
