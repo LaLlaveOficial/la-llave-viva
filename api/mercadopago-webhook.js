@@ -786,6 +786,43 @@ async function sendMetaPurchase({
   };
 }
 
+async function sendTikTokPurchase({ order, payment, siteUrl }) {
+  const token = process.env.TIKTOK_EVENTS_ACCESS_TOKEN;
+  if (!token) return { sent: false, reason: "missing_access_token" };
+  if (payment.status !== "approved" || payment.live_mode !== true)
+    return { sent: false, reason: "not_live_approved" };
+  const value = Number(order.book_price);
+  if (!Number.isFinite(value) || value <= 0 || order.currency !== "CLP")
+    return { sent: false, reason: "invalid_amount" };
+  const email = normalizeMetaEmail(order.buyer_email);
+  if (!email) return { sent: false, reason: "missing_match_data" };
+  const eventId = "llave-purchase-" + String(payment.id);
+  const response = await fetch("https://business-api.tiktok.com/open_api/v1.3/event/track/", {
+    method: "POST",
+    headers: { "Access-Token": token, "Content-Type": "application/json" },
+    signal: AbortSignal.timeout(5000),
+    body: JSON.stringify({
+      event_source: "web",
+      event_source_id: "DAEGRERC77UES974KMPG",
+      data: [{
+        event: "Purchase",
+        event_time: getMetaEventTime(payment),
+        event_id: eventId,
+        user: { email: sha256(email) },
+        page: { url: siteUrl + "/compra-confirmada" },
+        properties: {
+          currency: "CLP", value,
+          contents: [{ content_id: "la-llave-i-ciudad-central-physical", content_type: "product", content_name: "La Llave I: Ciudad Central", quantity: 1, price: value }]
+        }
+      }]
+    })
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok || data.code !== 0)
+    return { sent: false, reason: "api_rejected", http_status: response.status, api_code: typeof data.code === "number" ? data.code : null };
+  return { sent: true, event_id: eventId };
+}
+
 export default async function handler(
   req,
   res
@@ -833,6 +870,8 @@ export default async function handler(
             process.env
               .GA4_API_SECRET
           ),
+
+        tiktok_events_token_configured: Boolean(process.env.TIKTOK_EVENTS_ACCESS_TOKEN),
 
         meta_graph_api_version:
           META_GRAPH_API_VERSION,
@@ -1378,6 +1417,8 @@ export default async function handler(
         "not_approved",
     };
 
+    let tiktokResult = { sent: false, reason: "not_approved" };
+
     let emailResult = {
       confirmation: {
         sent: false,
@@ -1396,6 +1437,13 @@ export default async function handler(
       status ===
       "approved"
     ) {
+      try {
+        tiktokResult = await sendTikTokPurchase({ order, payment, siteUrl });
+      } catch {
+        tiktokResult = { sent: false, reason: "send_failed" };
+      }
+      console.info("TIKTOK_PURCHASE_RESULT", JSON.stringify(tiktokResult));
+
       try {
         emailResult.recovery =
           await cancelCheckoutRecovery({
@@ -1697,6 +1745,8 @@ export default async function handler(
             metaResult.eventsReceived ||
             0,
         },
+
+        tiktok: tiktokResult,
 
         email: {
           confirmation_sent:
