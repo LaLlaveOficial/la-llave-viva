@@ -202,7 +202,7 @@ function trackMetaEvent(eventName, params = {}, options = {}) {
   return true;
 }
 
-function trackTikTokEvent(eventName, params = {}) {
+function trackTikTokEvent(eventName, params = {}, options = {}) {
   if (
     typeof window === "undefined" ||
     !window.ttq ||
@@ -212,7 +212,7 @@ function trackTikTokEvent(eventName, params = {}) {
     return false;
   }
 
-  window.ttq.track(eventName, params);
+  window.ttq.track(eventName, params, options);
 
   return true;
 }
@@ -3218,7 +3218,7 @@ function PaymentStatusPage({
 
       for (
         let attempt = 0;
-        attempt < 5;
+        attempt < 15;
         attempt += 1
       ) {
         if (controller.signal.aborted) {
@@ -3242,7 +3242,8 @@ function PaymentStatusPage({
 
           if (
             response.ok &&
-            data?.approved === true
+            data?.approved === true &&
+            data?.live_mode === true
           ) {
             const snapshot =
               readStoredJson(
@@ -3291,15 +3292,10 @@ function PaymentStatusPage({
               }
             }
 
-            const total =
-              Number(
-                snapshot?.total
-              );
+            const total = Number(data.book_amount);
 
             if (
-              !Number.isFinite(
-                total
-              )
+              !Number.isFinite(total) || total <= 0 || data.currency !== "CLP"
             ) {
               return;
             }
@@ -3325,7 +3321,8 @@ function PaymentStatusPage({
                     total,
 
                   quantity: 1,
-                }
+                },
+                { event_id: `llave-purchase-${paymentId}` }
               );
 
             if (tracked) {
